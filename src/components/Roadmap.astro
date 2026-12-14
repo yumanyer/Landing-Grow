@@ -1,7 +1,7 @@
 <section id="roadmap">
   <div class="wrap">
     <div class="head rv">
-      <h2>Tu camino hacia la <span class="lime">libertad financiera</span></h2>
+      <h2>Tu camino hacia tu <span class="lime">propia mesa de dinero</span></h2>
     </div>
 
     <div class="road" id="road">
@@ -12,15 +12,33 @@
         <svg class="ic"><use href="#i-users" /></svg>
         <h3>Quiénes somos</h3>
         <p>
-          Grow Your Money arranca en 2022 como una comunidad de arbitraje.
-          Vivimos desde adentro el mercado argentino: corridas, inflación,
-          volatilidad y depreciación de la moneda. Transformamos cada etapa en
-          <span class="lime"> oportunidades y en un método de trabajo, </span>
-          y desde ahí expandimos la operativa al plano internacional.
-          A fines de 2025 lanzamos nuestra formación grabada y mentoría privada
-          para escalar operadores y mesas financieras. Al frente está
-          Lucas Mancinelli, nuestro CEO y principal profesor.
+          Grow Your Money nace en 2022 como una comunidad de arbitraje en pleno
+          mercado argentino: corridas, inflación, volatilidad y depreciación de
+          la moneda. Aprendimos a
+          <span class="lime"> mover dinero donde otros solo veían crisis </span>
+          y llevamos ese método al plano internacional.
         </p>
+        <p>
+          A fines de 2025 lanzamos la formación grabada y la mentoría privada
+          para escalar operadores y mesas de dinero.
+        </p>
+
+        <!-- Equipo: cada integrante en su propia fila (nombre + rol) para que se lea bien en cualquier ancho -->
+        <h4 class="team-title">El equipo Grow</h4>
+        <ul class="team">
+          <li>
+            <strong>Lucas Mancinelli</strong>
+            <span>Founder &amp; CEO · Head de Operativa Internacional</span>
+          </li>
+          <li>
+            <strong>Iván Esteche</strong>
+            <span>Co-Founder · Head de Operativa Nacional</span>
+          </li>
+          <li>
+            <strong>Dylan Toscano</strong>
+            <span>COO · Growth &amp; Comercial</span>
+          </li>
+        </ul>
       </article>
 
       <!-- 2. Qué enseñamos -->
@@ -29,14 +47,18 @@
         <svg class="ic"><use href="#i-book" /></svg>
         <h3>Qué enseñamos</h3>
         <p>
-          Arbitraje de punta a punta: P2P, F2F, spot, mesas OTC e intercambio
-          de divisas. Si arrancás de cero, empezás por la base y pasás a la
-          práctica con casos reales operados por el equipo. Si ya operás,
-          vas directo a escalar. En ambos casos, el objetivo no es armar una
-          sola operativa, sino
-          <span class="lime"> circuitos que se sostengan en el tiempo. </span>
-          Cuantos más mercados y nichos abrís, más canales de distribución
-          tenés y más recurrentes se vuelven tus operaciones.
+          A armar tu propia mesa de dinero a través de la habilidad del
+          arbitraje. Lo trabajamos de punta a punta: P2P, F2F, spot, OTC e
+          intercambio de divisas internacionales.
+        </p>
+        <p>
+          Aprendés a decidir por dónde mover cada peso y cada dólar:
+          <span class="lime"> qué canal cobra menos, dónde está el mejor precio
+          y cómo cerrar el circuito sin dejar margen en el camino.</span>
+        </p>
+        <p>
+          Si arrancás de cero, empezás por la base. Si ya operás, vas directo a
+          escalar.
         </p>
       </article>
 
@@ -46,12 +68,17 @@
         <svg class="ic"><use href="#i-target" /></svg>
         <h3>Qué problema resolvemos</h3>
         <p>
-          Grow nace de las caídas. Aprendimos operando, y muchas de esas
-          lecciones nos salieron caras. Por eso resolvemos los cuellos de
-          botella que frenan a cualquier operador: no encontrar margen,
-          no tener una estructura solvente en el tiempo, chocar con los
-          límites de las cuentas personales y depender de demasiados
-          intermediarios. Lo que a nosotros nos llevó años,
+          La mayoría pierde plata sin darse cuenta: comisiones de más,
+          intermediarios de más y cuentas que se traban. Grow nace de haber
+          pasado por esas caídas.
+        </p>
+        <p>
+          Por eso resolvemos los cuellos de botella que frenan a cualquier
+          operador: no encontrar margen, no tener una estructura solvente y
+          chocar con los límites de las cuentas personales.
+        </p>
+        <p>
+          Lo que a nosotros nos llevó años,
           <span class="lime"> vos lo aprendés con método.</span>
         </p>
       </article>
@@ -62,12 +89,14 @@
         <svg class="ic"><use href="#i-swap" /></svg>
         <h3>Lógica del negocio + resultados</h3>
         <p>
-          Detectamos diferencias de precio entre mercados, operamos P2P y OTC
-          con contrapartes verificadas y capitalizamos ese margen. El resultado
-          no es una operación aislada: es una habilidad que te permite ampliar
-          tu cartera de clientes y abrir
-          <span class="lime"> nuevas unidades de negocio </span>
-          dentro del arbitraje.
+          Detectamos diferencias de precio, movemos el dinero por el canal más
+          eficiente y operamos con contrapartes verificadas.
+          <span class="lime"> Menos costo por operación, más margen capturado.</span>
+        </p>
+        <p>
+          El resultado no es una operación aislada: es una mesa con clientes
+          recurrentes que te eligen para mover su plata, y la base para abrir
+          nuevas unidades de negocio.
         </p>
       </article>
 
@@ -175,6 +204,19 @@
     addEventListener('resize', drawRoad);
     addEventListener('load', drawRoad);
     if (document.fonts) document.fonts.ready.then(drawRoad);
+
+    // El texto es más largo y cambia de alto según el ancho: si el contenedor
+    // cambia de tamaño (fuentes, rotar el celu, etc.) se recalcula el camino.
+    if ('ResizeObserver' in window) {
+      let last = roadEl.offsetHeight;
+      new ResizeObserver(() => {
+        if (roadEl.offsetHeight !== last) {
+          last = roadEl.offsetHeight;
+          drawRoad();
+        }
+      }).observe(roadEl);
+    }
+
     drawRoad();
   }
 </script>
@@ -188,10 +230,11 @@
     --muted: #9ba39a;
     position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 460px) minmax(0, 460px);
+    /* Un poco más anchas (520px) para que el texto largo no se vuelva una columna angosta */
+    grid-template-columns: minmax(0, 520px) minmax(0, 520px);
     justify-content: space-between; /* izquierda pegada al borde izq., derecha al borde der. */
     column-gap: 80px;
-    row-gap: 160px;
+    row-gap: 140px;
     align-items: start;
   }
 
@@ -239,8 +282,17 @@
     transition: border-color .5s, box-shadow .5s
   }
 
-  .step h3 { margin: 0 0 8px }
-  .step p { margin: 0; font-size: .95rem; color: var(--muted) }
+  .step h3 { margin: 0 0 12px }
+
+  /* Texto: interlineado cómodo y párrafos separados para lectura rápida */
+  .step p {
+    margin: 0 0 12px;
+    font-size: .95rem;
+    line-height: 1.65;
+    color: var(--muted);
+    text-wrap: pretty; /* evita palabras sueltas en la última línea */
+  }
+  .step p:last-child { margin-bottom: 0 }
 
   .step .ic {
     width: 34px;
@@ -249,6 +301,36 @@
     color: rgba(166, 250, 88, .55);
     transition: color .5s, filter .5s
   }
+
+  /* Equipo */
+  .team-title {
+    margin: 22px 0 10px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(255, 255, 255, .1);
+    font-size: .78rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--lime)
+  }
+
+  .team {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 12px
+  }
+
+  .team li {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-left: 12px;
+    border-left: 2px solid rgba(166, 250, 88, .35)
+  }
+
+  .team strong { font-size: .98rem; color: #fff; font-weight: 600 }
+  .team span { font-size: .85rem; line-height: 1.45; color: var(--muted) }
 
   .node {
     position: absolute;
@@ -282,11 +364,24 @@
     box-shadow: 0 0 20px var(--lime)
   }
 
+  /* Tablet / laptop chica: columnas flexibles para que no se corte nada antes del breakpoint mobile */
+  @media (max-width: 1100px) {
+    .road { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 48px }
+  }
+
   /* Mobile: una columna, camino por la izquierda */
   @media (max-width: 860px) {
-    .road { grid-template-columns: minmax(0, 1fr); justify-content: stretch; row-gap: 64px }
+    .road { grid-template-columns: minmax(0, 1fr); justify-content: stretch; row-gap: 56px }
     .step:nth-of-type(n) { grid-column: 1; grid-row: auto; margin: 0 0 0 56px }
     .node { top: 22px; left: -56px }
+    .step { padding: 26px 22px }
+    .step p { font-size: 1rem } /* un punto más grande en pantallas chicas */
+  }
+
+  /* Celulares muy angostos: menos margen lateral para ganar ancho de lectura */
+  @media (max-width: 400px) {
+    .step:nth-of-type(n) { margin-left: 44px }
+    .node { left: -44px }
   }
 
   @media (prefers-reduced-motion: reduce) {
