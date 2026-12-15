@@ -73,14 +73,14 @@ const GROUP = Array.from({ length: REPEAT }, () => PAIRS)
     <h1>
       EL MUNDO ES TU <span class="lime">MERCADO</span>
     </h1>
-    <p>
-      <strong>
-        Convertí la habilidad del arbitraje en{" "}
-        <span class="lime">tu propia mesa de dinero</span>. <br />
-        Armá tu estructura nacional e internacional para mover capital de forma
-        eficiente
-      </strong>
-    </p>
+<p>
+  <strong>
+    Convertí la habilidad del arbitraje 
+    <span class="lime hl"> en tu propia mesa de dinero. </span>
+    Armá tu estructura nacional e internacional para mover capital de forma
+    eficiente
+  </strong>
+</p>
 
     <div class="hero-box">
       <div class="video" data-video>
@@ -822,4 +822,18 @@ const GROUP = Array.from({ length: REPEAT }, () => PAIRS)
       scroll-behavior: auto;
     }
   }
+  @media (max-width: 640px) {
+  .hero {
+    padding: 110px 0 100px;
+  }
+
+  .ticker .pair {
+    padding: 12px 20px;
+  }
+
+  .hero .hl {
+    display: block;
+    margin: 6px 0;
+  }
+}
 </style>
