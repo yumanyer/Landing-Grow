@@ -5,12 +5,10 @@
  * Fondo: globo con mesas OTC / red P2P / intercambio de divisas + marquee de pares
  *
  * VIDEO:
- *  1. Poné el archivo en:   /public/videos/presentacion.mp4
- *  2. (Opcional) Poster en: /public/videos/presentacion-poster.jpg
- *  3. También podés pasar otra ruta por props:
- *       <Hero videoSrc="/videos/otro.mp4" poster="/videos/otro.jpg" />
+ *  - Archivo en /public/video/VSL-web.mp4 (se referencia desde la raíz: "/video/...").
+ *  - Otra ruta por props: <Hero videoSrc="/video/otro.mp4" />
  *
- * Requisitos externos (viven en tu layout / CSS global):
+ * Requisitos externos (layout / CSS global):
  *  - Sprite SVG con los símbolos #i-play e #i-right
  *  - Variables CSS: --bg, --lime, --line, --mute
  *  - Clases globales: .wrap, .btn, .lime
@@ -18,16 +16,11 @@
 
 interface Props {
   videoSrc?: string;
-  poster?: string;
 }
 
-const {
-  // Los archivos en /public se referencian desde la raíz del sitio, no desde "video/".
-  videoSrc = "/video/VSL-web.mp4",
-  poster = "/videos/presentacion-poster.jpg",
-} = Astro.props;
+const { videoSrc = "/video/VSL-web.mp4" } = Astro.props;
 
-// Pares del marquee (decorativo: sin cotizaciones, no son datos reales)
+// Pares del marquee (decorativo: no son cotizaciones reales)
 const PAIRS = [
   "USD/ARS",
   "EUR/USD",
@@ -65,14 +58,13 @@ const COIN_SYMBOL: Record<string, string> = { USDC: "$", USDT: "₮", BTC: "₿"
 
 const GROUP = Array.from({ length: REPEAT }, () => PAIRS)
   .flat()
-  .map((pair) => {
-    const legs = pair.split("/").map((code) => ({
+  .map((pair) =>
+    pair.split("/").map((code) => ({
       code,
       iso: FLAG_ISO[code],
       symbol: COIN_SYMBOL[code] ?? "",
-    }));
-    return { legs };
-  });
+    })),
+  );
 ---
 
 <header class="hero" id="inicio">
@@ -103,17 +95,14 @@ const GROUP = Array.from({ length: REPEAT }, () => PAIRS)
             src={videoSrc}
             preload="auto"
             muted
-            playsinline
-          ></video>
+            playsinline></video>
 
-<span class="cover-ui">
-  <span class="play">
-    <svg class="ic">
-      <use href="#i-play" />
-    </svg>
-  </span>
-  <span class="cover-label">Mirá el video</span>
-</span>
+          <span class="cover-ui">
+            <span class="play">
+              <svg class="ic"><use href="#i-play" /></svg>
+            </span>
+            <span class="cover-label">Mirá el video</span>
+          </span>
         </button>
 
         <video
@@ -124,50 +113,49 @@ const GROUP = Array.from({ length: REPEAT }, () => PAIRS)
           playsinline
           controls
           controlslist="nodownload"
-          hidden
-        ></video>
+          hidden></video>
       </div>
     </div>
 
     <a class="btn" href="#roadmap">
       Armá tu mesa de dinero
-      <svg class="ic" style="font-size:1.1rem">
-        <use href="#i-right" />
-      </svg>
+      <svg class="ic ic-btn"><use href="#i-right" /></svg>
     </a>
   </div>
 
   <div class="ticker" aria-hidden="true">
     <div class="ticker-track" style={`--ticker-duration:${DURATION}s`}>
-      {[0, 1].map(() => (
-        <div class="ticker-group">
-          {GROUP.map(({ legs }) => (
-            <span class="pair">
-              {legs.map(({ code, iso, symbol }, i) => (
-                <>
-                  {i === 1 && <span class="sep">/</span>}
-                  <span class={`cur${i === 0 ? " cur--base" : ""}`}>
-                    {iso ? (
-                      <img
-                        class="flag"
-                        src={`https://flagcdn.com/w40/${iso}.webp`}
-                        srcset={`https://flagcdn.com/w80/${iso}.webp 2x`}
-                        width="20"
-                        height="20"
-                        alt=""
-                        decoding="async"
-                      />
-                    ) : (
-                      <i class="coin">{symbol}</i>
-                    )}
-                    {i === 0 ? <b>{code}</b> : code}
-                  </span>
-                </>
-              ))}
-            </span>
-          ))}
-        </div>
-      ))}
+      {
+        [0, 1].map(() => (
+          <div class="ticker-group">
+            {GROUP.map((legs) => (
+              <span class="pair">
+                {legs.map(({ code, iso, symbol }, i) => (
+                  <>
+                    {i === 1 && <span class="sep">/</span>}
+                    <span class={`cur${i === 0 ? " cur--base" : ""}`}>
+                      {iso ? (
+                        <img
+                          class="flag"
+                          src={`https://flagcdn.com/w40/${iso}.webp`}
+                          srcset={`https://flagcdn.com/w80/${iso}.webp 2x`}
+                          width="20"
+                          height="20"
+                          alt=""
+                          decoding="async"
+                        />
+                      ) : (
+                        <i class="coin">{symbol}</i>
+                      )}
+                      {i === 0 ? <b>{code}</b> : code}
+                    </span>
+                  </>
+                ))}
+              </span>
+            ))}
+          </div>
+        ))
+      }
     </div>
   </div>
 </header>
@@ -224,12 +212,13 @@ const GROUP = Array.from({ length: REPEAT }, () => PAIRS)
 
     const LIME = "166,250,88";
     const TILT = 0.38;
+    const COS_T = Math.cos(TILT);
+    const SIN_T = Math.sin(TILT);
     const prefersLess = matchMedia("(prefers-reduced-motion:reduce)").matches;
     const ROTATION_SPEED = prefersLess ? 0.0004 : 0.0016;
     const DOT_COUNT = 1500;
     const MAX_PULSES = 16;
     const ARC_STEPS = 48;
-    const reduceMotion = false;
 
     const HUBS: [string, string, number, number][] = [
       ["NYC", "USD", 40.7, -74.0],
@@ -265,6 +254,7 @@ const GROUP = Array.from({ length: REPEAT }, () => PAIRS)
       [5, 11],
       [10, 7],
     ];
+
     const toRad = (d: number) => (d * Math.PI) / 180;
     const toVec = (lat: number, lon: number): Vec => {
       const la = toRad(lat),
@@ -275,12 +265,14 @@ const GROUP = Array.from({ length: REPEAT }, () => PAIRS)
         Math.cos(la) * Math.cos(lo),
       ];
     };
+
     const dots: Vec[] = Array.from({ length: DOT_COUNT }, (_, i) => {
       const y = 1 - (i / (DOT_COUNT - 1)) * 2;
       const r = Math.sqrt(1 - y * y);
       const phi = i * Math.PI * (3 - Math.sqrt(5));
       return [Math.cos(phi) * r, y, Math.sin(phi) * r];
     });
+
     const graticule: Vec[][] = [];
     for (let lat = -60; lat <= 60; lat += 30) {
       const line: Vec[] = [];
@@ -292,11 +284,13 @@ const GROUP = Array.from({ length: REPEAT }, () => PAIRS)
       for (let lat = -90; lat <= 90; lat += 6) line.push(toVec(lat, lon));
       graticule.push(line);
     }
+
     const hubs: Hub[] = HUBS.map(([code, cur, lat, lon]) => ({
       code,
       cur,
       v: toVec(lat, lon),
     }));
+
     const buildArc = (a: Vec, b: Vec): Vec[] => {
       const dot = Math.min(
         1,
@@ -326,9 +320,11 @@ const GROUP = Array.from({ length: REPEAT }, () => PAIRS)
       cx = 0,
       cy = 0,
       R = 0,
-      yaw = 3.3;
+      yaw = 3.3,
+      raf = 0,
+      visible = true;
     let pulses: Pulse[] = [];
-    let raf = 0;
+
     const resize = (): boolean => {
       const rect = canvas.getBoundingClientRect();
       if (!rect.width || !rect.height) return false;
@@ -343,19 +339,7 @@ const GROUP = Array.from({ length: REPEAT }, () => PAIRS)
       cy = h * 0.58;
       return true;
     };
-    const project = (
-      v: Vec,
-      cosY: number,
-      sinY: number,
-      cosT: number,
-      sinT: number,
-    ): Vec => {
-      const x1 = v[0] * cosY + v[2] * sinY,
-        z1 = -v[0] * sinY + v[2] * cosY;
-      const y2 = v[1] * cosT - z1 * sinT,
-        z2 = v[1] * sinT + z1 * cosT;
-      return [cx + R * x1, cy - R * y2, z2];
-    };
+
     const spawnPulse = () => {
       if (pulses.length < MAX_PULSES)
         pulses.push({
@@ -365,16 +349,43 @@ const GROUP = Array.from({ length: REPEAT }, () => PAIRS)
           rev: Math.random() < 0.5,
         });
     };
+
+    /* Traza una polilínea 3D saltando los puntos con z <= minZ. */
+    const strokeLine = (
+      line: Vec[],
+      P: (v: Vec) => Vec,
+      minZ: number,
+    ) => {
+      ctx.beginPath();
+      let pen = false;
+      for (const v of line) {
+        const p = P(v);
+        if (p[2] > minZ) {
+          if (pen) ctx.lineTo(p[0], p[1]);
+          else ctx.moveTo(p[0], p[1]);
+          pen = true;
+        } else pen = false;
+      }
+      ctx.stroke();
+    };
+
     const draw = (time = 0) => {
-      if (!reduceMotion) raf = requestAnimationFrame(draw);
+      raf = requestAnimationFrame(draw);
       if (!w || !h) return;
       ctx.clearRect(0, 0, w, h);
-      if (!reduceMotion) yaw += ROTATION_SPEED;
+      yaw += ROTATION_SPEED;
+
       const cosY = Math.cos(yaw),
-        sinY = Math.sin(yaw),
-        cosT = Math.cos(TILT),
-        sinT = Math.sin(TILT);
-      const P = (v: Vec) => project(v, cosY, sinY, cosT, sinT);
+        sinY = Math.sin(yaw);
+      const P = (v: Vec): Vec => {
+        const x1 = v[0] * cosY + v[2] * sinY,
+          z1 = -v[0] * sinY + v[2] * cosY;
+        const y2 = v[1] * COS_T - z1 * SIN_T,
+          z2 = v[1] * SIN_T + z1 * COS_T;
+        return [cx + R * x1, cy - R * y2, z2];
+      };
+
+      // Halo
       const halo = ctx.createRadialGradient(cx, cy, R * 0.92, cx, cy, R * 1.12);
       halo.addColorStop(0, `rgba(${LIME},.12)`);
       halo.addColorStop(1, `rgba(${LIME},0)`);
@@ -382,43 +393,27 @@ const GROUP = Array.from({ length: REPEAT }, () => PAIRS)
       ctx.beginPath();
       ctx.arc(cx, cy, R * 1.12, 0, Math.PI * 2);
       ctx.fill();
+
+      // Graticula
       ctx.lineWidth = 1;
       ctx.strokeStyle = `rgba(${LIME},.10)`;
-      for (const line of graticule) {
-        ctx.beginPath();
-        let pen = false;
-        for (const v of line) {
-          const p = P(v);
-          if (p[2] > 0) {
-            if (pen) ctx.lineTo(p[0], p[1]);
-            else ctx.moveTo(p[0], p[1]);
-            pen = true;
-          } else pen = false;
-        }
-        ctx.stroke();
-      }
+      for (const line of graticule) strokeLine(line, P, 0);
+
+      // Puntos
       for (const d of dots) {
         const p = P(d);
         if (p[2] <= 0) continue;
         ctx.fillStyle = `rgba(${LIME},${0.08 + p[2] * 0.32})`;
         ctx.fillRect(p[0], p[1], 1.4, 1.4);
       }
+
+      // Arcos
       ctx.lineWidth = 1.1;
       ctx.strokeStyle = `rgba(${LIME},.30)`;
-      for (const arc of arcs) {
-        ctx.beginPath();
-        let pen = false;
-        for (const v of arc) {
-          const p = P(v);
-          if (p[2] > -0.05) {
-            if (pen) ctx.lineTo(p[0], p[1]);
-            else ctx.moveTo(p[0], p[1]);
-            pen = true;
-          } else pen = false;
-        }
-        ctx.stroke();
-      }
-      if (!reduceMotion && Math.random() < 0.06) spawnPulse();
+      for (const arc of arcs) strokeLine(arc, P, -0.05);
+
+      // Pulsos
+      if (Math.random() < 0.06) spawnPulse();
       pulses = pulses.filter((p) => (p.t += p.speed) < 1);
       for (const pl of pulses) {
         const idx = Math.min(
@@ -435,6 +430,8 @@ const GROUP = Array.from({ length: REPEAT }, () => PAIRS)
         ctx.arc(p[0], p[1], 10, 0, Math.PI * 2);
         ctx.fill();
       }
+
+      // Hubs
       ctx.font = "600 10px ui-monospace, SFMono-Regular, Menlo, monospace";
       for (const hub of hubs) {
         const p = P(hub.v);
@@ -456,31 +453,51 @@ const GROUP = Array.from({ length: REPEAT }, () => PAIRS)
       }
     };
 
-    let visible = true;
     const start = () => {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(draw);
     };
-    const stop = () => cancelAnimationFrame(raf);
+
     new ResizeObserver(() => {
-      if (!resize()) return;
-      if (reduceMotion) draw();
-      else if (visible) start();
+      if (resize() && visible) start();
     }).observe(canvas);
+
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible) start();
+      else cancelAnimationFrame(raf);
+    }).observe(canvas);
+
     resize();
-    if (reduceMotion) draw();
-    else {
-      new IntersectionObserver(([entry]) => {
-        visible = entry.isIntersecting;
-        if (visible) start();
-        else stop();
-      }).observe(canvas);
-      start();
-    }
+    start();
   })();
 </script>
 
+<!-- Keyframes globales: Astro no renombra el nombre, así el marquee siempre anima -->
+<style is:global>
+  @keyframes hero-ticker {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @keyframes hero-play-pulse {
+    from {
+      transform: scale(1);
+      opacity: 0.7;
+    }
+    to {
+      transform: scale(1.7);
+      opacity: 0;
+    }
+  }
+</style>
+
 <style>
+  /* ---------- Hero ---------- */
+
   .hero {
     position: relative;
     isolation: isolate;
@@ -490,6 +507,7 @@ const GROUP = Array.from({ length: REPEAT }, () => PAIRS)
     padding: 130px 0 120px;
     overflow: hidden;
   }
+
   .hero::before {
     content: "";
     position: absolute;
@@ -511,13 +529,20 @@ const GROUP = Array.from({ length: REPEAT }, () => PAIRS)
         56px,
       linear-gradient(90deg, rgba(166, 250, 88, 0.04) 1px, transparent 1px) 0
         0 / 56px 56px;
+
     -webkit-mask-image: radial-gradient(
       ellipse at 50% 50%,
       #000 30%,
       transparent 85%
     );
-    mask-image: radial-gradient(ellipse at 50% 50%, #000 30%, transparent 85%);
+
+    mask-image: radial-gradient(
+      ellipse at 50% 50%,
+      #000 30%,
+      transparent 85%
+    );
   }
+
   #globe {
     position: absolute;
     inset: 0;
@@ -527,6 +552,7 @@ const GROUP = Array.from({ length: REPEAT }, () => PAIRS)
     z-index: 0;
     pointer-events: none;
   }
+
   .hero::after {
     content: "";
     position: absolute;
@@ -539,20 +565,30 @@ const GROUP = Array.from({ length: REPEAT }, () => PAIRS)
         rgba(5, 5, 5, 0.55) 0%,
         rgba(5, 5, 5, 0) 55%
       ),
-      linear-gradient(to bottom, rgba(5, 5, 5, 0) 70%, var(--bg, #050505) 100%);
+      linear-gradient(
+        to bottom,
+        rgba(5, 5, 5, 0) 70%,
+        var(--bg, #050505) 100%
+      );
   }
+
   .hero .wrap {
     position: relative;
     z-index: 2;
     text-align: center;
   }
+
   .hero h1 {
     margin-bottom: 28px;
   }
+
   .hero-box {
     max-width: 900px;
     margin: 0 auto 28px;
   }
+
+  /* ---------- Ticker / Marquee ---------- */
+
   .ticker {
     position: absolute;
     left: 0;
@@ -562,6 +598,7 @@ const GROUP = Array.from({ length: REPEAT }, () => PAIRS)
     overflow: hidden;
     border-top: 1px solid var(--line, rgba(255, 255, 255, 0.12));
     background: rgba(5, 5, 5, 0.6);
+
     -webkit-mask-image: linear-gradient(
       90deg,
       transparent,
@@ -569,6 +606,7 @@ const GROUP = Array.from({ length: REPEAT }, () => PAIRS)
       #000 90%,
       transparent
     );
+
     mask-image: linear-gradient(
       90deg,
       transparent,
@@ -577,26 +615,33 @@ const GROUP = Array.from({ length: REPEAT }, () => PAIRS)
       transparent
     );
   }
-  .ticker-track {
-    display: flex;
-    width: max-content;
-    animation: ticker var(--ticker-duration, 45s) linear infinite;
-    will-change: transform;
-  }
 
-  @keyframes ticker {
-    from {
-      transform: translateX(0);
-    }
-    to {
-      transform: translateX(-50%);
-    }
+ .ticker-track {
+  display: flex;
+  width: max-content;
+  animation: hero-ticker var(--ticker-duration, 45s) linear infinite;
+  will-change: transform;
+}
+
+@keyframes hero-ticker {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+/* El marquee sigue moviéndose aunque haya una regla global de reducción
+   de movimiento. Esta excepción es solo para la cinta de divisas. */
+@media (prefers-reduced-motion: reduce) {
+  .hero .ticker .ticker-track {
+    animation: hero-ticker var(--ticker-duration, 45s) linear infinite !important;
   }
+}
+
   .ticker-group {
     display: flex;
     flex-shrink: 0;
     min-width: 100vw;
   }
+
   .ticker .pair {
     display: inline-flex;
     align-items: center;
@@ -611,15 +656,18 @@ const GROUP = Array.from({ length: REPEAT }, () => PAIRS)
     color: var(--mute, #9aa0a6);
     white-space: nowrap;
   }
+
   .ticker .cur {
     display: inline-flex;
     align-items: center;
     gap: 6px;
   }
+
   .ticker .cur b {
     color: var(--lime, #a6fa58);
     font-weight: 600;
   }
+
   .ticker .flag {
     width: 20px;
     height: 20px;
@@ -628,6 +676,7 @@ const GROUP = Array.from({ length: REPEAT }, () => PAIRS)
     flex-shrink: 0;
     box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12);
   }
+
   .ticker .coin {
     display: inline-grid;
     place-items: center;
@@ -646,22 +695,9 @@ const GROUP = Array.from({ length: REPEAT }, () => PAIRS)
     border: 1px solid var(--lime, #a6fa58);
     background: rgba(166, 250, 88, 0.1);
   }
-  @keyframes ticker {
-    from {
-      transform: translateX(0);
-    }
-    to {
-      transform: translateX(-50%);
-    }
-  }
-  @media (max-width: 640px) {
-    .hero {
-      padding: 110px 0 100px;
-    }
-    .ticker .pair {
-      padding: 12px 20px;
-    }
-  }
+
+  /* ---------- Video ---------- */
+
   .video {
     position: relative;
     aspect-ratio: 16 / 9;
@@ -670,6 +706,7 @@ const GROUP = Array.from({ length: REPEAT }, () => PAIRS)
     background: linear-gradient(135deg, #0b1407, #050505);
     overflow: hidden;
   }
+
   .video-cover {
     position: absolute;
     inset: 0;
@@ -685,57 +722,11 @@ const GROUP = Array.from({ length: REPEAT }, () => PAIRS)
     color: inherit;
     font: inherit;
     cursor: pointer;
+    overflow: hidden;
   }
-  .video-cover[hidden],
-  .video-player[hidden] {
-    display: none;
-  }
-  .video-cover .play {
-    width: 78px;
-    height: 78px;
-    border-radius: 50%;
-    border: 2px solid var(--lime, #a6fa58);
-    display: grid;
-    place-items: center;
-    font-size: 2rem;
-    background: rgba(166, 250, 88, 0.1);
-    transition: 0.25s;
-  }
-  .video-cover:hover .play,
-  .video-cover:focus-visible .play {
-    background: var(--lime, #a6fa58);
-    box-shadow: 0 0 36px rgba(166, 250, 88, 0.5);
-  }
-  .video-cover:focus-visible {
-    outline: 2px solid var(--lime, #a6fa58);
-    outline-offset: -4px;
-  }
-  .video-cover .ic {
-    fill: var(--lime, #a6fa58);
-  }
-  .video-cover:hover .ic,
-  .video-cover:focus-visible .ic {
-    stroke: #050505;
-    fill: #050505;
-  }
-  .video-cover em {
-    position: absolute;
-    bottom: 12px;
-    left: 16px;
-    font-style: normal;
-    font-size: 0.7rem;
-    letter-spacing: 0.25em;
-    color: var(--mute, #9aa0a6);
-    text-transform: uppercase;
-  }
-  .video-player {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    background: #000;
-  }
+
+  /* Preview del video en la portada */
+
   .video-preview {
     position: absolute;
     inset: 0;
@@ -744,60 +735,91 @@ const GROUP = Array.from({ length: REPEAT }, () => PAIRS)
     object-fit: cover;
     pointer-events: none;
   }
-  /* Velo oscuro sobre la vista previa: el botón contrasta mejor */
-.video-cover::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: rgba(5, 5, 5, 0.45);
-  transition: background 0.25s;
-  pointer-events: none;
-}
-.video-cover:hover::after,
-.video-cover:focus-visible::after {
-  background: rgba(5, 5, 5, 0.25);
-}
 
-/* Botón + etiqueta por encima del video de vista previa */
-.cover-ui {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
-}
+  .video-cover[hidden],
+  .video-player[hidden] {
+    display: none;
+  }
 
-/* Anillo que late: llama la atención sin tapar nada */
-.video-cover .play {
-  position: relative;
-}
-.video-cover .play::before {
-  content: "";
-  position: absolute;
-  inset: -2px;
-  border-radius: 50%;
-  border: 2px solid var(--lime, #a6fa58);
-  animation: play-pulse 2s ease-out infinite;
-  pointer-events: none;
-}
-@keyframes play-pulse {
-  from { transform: scale(1); opacity: 0.7; }
-  to   { transform: scale(1.7); opacity: 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .video-cover .play::before { animation-duration: 6s; }
-}
+  .video-cover .play {
+    position: relative;
+    z-index: 1;
+    width: 78px;
+    height: 78px;
+    border-radius: 50%;
+    border: 2px solid var(--lime, #a6fa58);
+    display: grid;
+    place-items: center;
+    font-size: 2rem;
+    background: rgba(166, 250, 88, 0.1);
+    transition: background 0.25s, box-shadow 0.25s;
+  }
 
-/* Etiqueta que dice qué hacer */
-.cover-label {
-  padding: 8px 18px;
-  border-radius: 999px;
-  background: var(--lime, #a6fa58);
-  color: #050505;
-  font-weight: 700;
-  font-size: 0.8rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
+  .video-cover:hover .play,
+  .video-cover:focus-visible .play {
+    background: var(--lime, #a6fa58);
+    box-shadow: 0 0 36px rgba(166, 250, 88, 0.5);
+  }
+
+  .video-cover:focus-visible {
+    outline: 2px solid var(--lime, #a6fa58);
+    outline-offset: -4px;
+  }
+
+  .video-cover .ic {
+    fill: var(--lime, #a6fa58);
+  }
+
+  .video-cover:hover .ic,
+  .video-cover:focus-visible .ic {
+    stroke: #050505;
+    fill: #050505;
+  }
+
+  .video-cover em {
+    position: absolute;
+    z-index: 1;
+    bottom: 12px;
+    left: 16px;
+    font-style: normal;
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    color: var(--mute, #9aa0a6);
+    text-transform: uppercase;
+  }
+
+  .video-player {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: #000;
+  }
+
+  /* ---------- Responsive ---------- */
+
+  @media (max-width: 640px) {
+    .hero {
+      padding: 110px 0 100px;
+    }
+
+    .ticker .pair {
+      padding: 12px 20px;
+    }
+  }
+
+  /* ---------- Accesibilidad ---------- */
+
+  @media (prefers-reduced-motion: reduce) {
+    /* No se aplica animation:none al ticker ni a todos los elementos. */
+
+    .video-cover .play {
+      transition: none;
+    }
+
+    html {
+      scroll-behavior: auto;
+    }
+  }
 </style>
